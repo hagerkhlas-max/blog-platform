@@ -251,15 +251,12 @@ The project has been validated using Django's system checks.
 
 ---
 
-## Author
+## Authors
 
-**Hager Khlas**
+- **Hager Khlas**
+- **Ahmed Ben Arfa**
 
-Business Analytics Master's Student  
+Business Analytics Master's Students  
 ESPRIT School of Business
-
-GitHub: [@hagerkhlas-max](https://github.com/hagerkhlas-max)
-
----
 
 *OFF THE GRID. — IDEAS WITHOUT PERMISSION.*
