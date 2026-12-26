@@ -1,0 +1,141 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Discover Creators | Off The Grid{% endblock %}
+
+{% block content %}
+
+<div class="directory-page">
+
+    <div class="directory-topline">
+        <a href="{% url 'blog:post_list' %}">← BACK TO HOME</a>
+        <span>OFF THE GRID. / CREATOR DIRECTORY</span>
+    </div>
+
+    <!-- Hero -->
+    <header class="directory-hero">
+
+        <span class="section-eyebrow">PEOPLE BEHIND THE IDEAS — VOL. 01</span>
+
+        <h1>FIND YOUR<br>PEOPLE<span>.</span></h1>
+
+        <p>
+            Creators, thinkers, storytellers and everything in between.
+            The internet is better with interesting people.
+        </p>
+
+        <div class="directory-sticker">NO<br>ALGORITHMS.<br>JUST PEOPLE. ✳</div>
+
+    </header>
+
+    <!-- Search -->
+    <section class="directory-search-section">
+
+        <form method="GET" action="{% url 'accounts:user_search' %}" class="directory-search-form">
+
+            <input
+                type="text"
+                name="q"
+                placeholder="TYPE A USERNAME..."
+                value="{{ query }}"
+            >
+
+            <button type="submit">SEARCH ↗</button>
+
+        </form>
+
+    </section>
+
+    <!-- Results -->
+    {% if query %}
+
+        <div class="directory-results-heading">
+            <div>
+                <span class="section-eyebrow">SEARCH RESULTS</span>
+                <h2>YOU LOOKED FOR<span>.</span></h2>
+            </div>
+
+            <span class="directory-query">{{ query }}</span>
+        </div>
+
+        {% if users %}
+
+            <div class="creator-grid">
+
+                {% for searched_user in users %}
+
+                    <article class="creator-card">
+
+                        <div class="creator-card-top">
+                            <span>CREATOR / {{ forloop.counter|stringformat:"02d" }}</span>
+                            <span>№ {{ searched_user.id|stringformat:"03d" }}</span>
+                        </div>
+
+                        <div class="creator-card-content">
+
+                            <div class="creator-avatar">
+                                {% if searched_user.profile.avatar %}
+                                    <img
+                                        src="{{ searched_user.profile.avatar.url }}"
+                                        alt="{{ searched_user.username }}"
+                                    >
+                                {% else %}
+                                    <span>{{ searched_user.username|first|upper }}</span>
+                                {% endif %}
+                            </div>
+
+                            <h3>@{{ searched_user.username }}</h3>
+
+                            <span class="creator-post-count">
+                                {{ searched_user.posts.count|stringformat:"02d" }} PUBLICATIONS
+                            </span>
+
+                            {% if searched_user.profile.bio %}
+                                <p>{{ searched_user.profile.bio|truncatewords:15 }}</p>
+                            {% else %}
+                                <p class="creator-no-bio">NO BIO. JUST IDEAS.</p>
+                            {% endif %}
+
+                            <a
+                                href="{% url 'accounts:profile_detail' searched_user.username %}"
+                                class="creator-profile-link"
+                            >
+                                VIEW PROFILE ↗
+                            </a>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="directory-empty">
+                <span>SEARCH RESULT / 000</span>
+                <h3>NOBODY HERE<span>.</span></h3>
+                <p>No creators found. Try another username.</p>
+            </div>
+
+        {% endif %}
+
+    {% else %}
+
+        <div class="directory-empty directory-initial-state">
+            <span>THE DIRECTORY IS OPEN</span>
+            <h3>WHO ARE YOU<br>LOOKING FOR<span>?</span></h3>
+            <p>Enter a username above and discover who's behind the posts.</p>
+        </div>
+
+    {% endif %}
+
+    <div class="directory-footer">
+        <span>OFF THE GRID. — PEOPLE MAKE THE INTERNET.</span>
+        <a href="{% url 'blog:post_list' %}">BACK TO HOME ↑</a>
+    </div>
+
+</div>
+
+{% endblock %}

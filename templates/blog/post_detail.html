@@ -1,0 +1,233 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }} | Off The Grid{% endblock %}
+
+{% block content %}
+
+<div class="article-page">
+
+    <!-- Article navigation -->
+    <div class="article-topline">
+        <a href="{% url 'blog:post_list' %}" class="article-back">
+            ← BACK TO DISPATCHES
+        </a>
+        <span>OFF THE GRID. / ARTICLE Nº {{ post.id|stringformat:"03d" }}</span>
+    </div>
+
+    <!-- Article header -->
+    <header class="article-header">
+
+        <div class="article-category">
+            <span class="category-square"></span>
+            INDEPENDENT VOICES — {{ post.created_at|date:"d M Y" }}
+        </div>
+
+        <h1 class="article-title">
+            {{ post.title }}
+        </h1>
+
+        <div class="article-byline">
+            <div>
+                <span class="byline-label">WRITTEN BY</span>
+                <a href="{% url 'accounts:profile_detail' post.author.username %}" class="article-author">
+                    @{{ post.author.username }}
+                </a>
+            </div>
+
+            <div>
+                <span class="byline-label">PUBLISHED</span>
+                <span>{{ post.created_at|date:"d/m/Y · H:i" }}</span>
+            </div>
+
+            <div>
+                <span class="byline-label">APPRECIATION</span>
+                <span>{{ post.likes.count }} LIKES</span>
+            </div>
+        </div>
+
+    </header>
+
+    <!-- Featured image -->
+    {% if post.image %}
+        <div class="article-image-wrapper">
+            <img
+                src="{{ post.image.url }}"
+                alt="{{ post.title }}"
+                class="article-featured-image"
+            >
+            <span class="image-index">FIG. {{ post.id|stringformat:"03d" }}</span>
+        </div>
+    {% endif %}
+
+    <!-- Article content -->
+    <div class="article-body-layout">
+
+        <aside class="article-side-note">
+            <span>01 / THE STORY</span>
+            <div class="side-note-line"></div>
+            <span>READ. THINK. REPEAT.</span>
+        </aside>
+
+        <article class="article-content">
+            {{ post.content|linebreaks }}
+        </article>
+
+    </div>
+
+    <!-- Like and author actions -->
+    <section class="article-actions">
+
+        <div class="like-section">
+            <span class="like-count">
+                {{ post.likes.count|stringformat:"02d" }}
+            </span>
+            <span class="like-label">PEOPLE APPRECIATED THIS</span>
+        </div>
+
+        {% if user.is_authenticated %}
+            <form method="POST" action="{% url 'blog:post_like' post.id %}">
+                {% csrf_token %}
+
+                {% if user in post.likes.all %}
+                    <button type="submit" class="art-button art-button-red">
+                        ♥ UNLIKE
+                    </button>
+                {% else %}
+                    <button type="submit" class="art-button art-button-blue">
+                        ♥ LIKE THIS
+                    </button>
+                {% endif %}
+            </form>
+        {% endif %}
+
+        {% if user == post.author %}
+            <div class="author-actions">
+                <a href="{% url 'blog:post_update' post.id %}" class="art-button art-button-green">
+                    EDIT ARTICLE ↗
+                </a>
+
+                <a href="{% url 'blog:post_delete' post.id %}" class="art-button art-button-outline">
+                    DELETE
+                </a>
+            </div>
+        {% endif %}
+
+    </section>
+
+    <!-- Comments -->
+    <section class="comments-section">
+
+        <div class="comments-heading">
+            <div>
+                <span class="section-eyebrow">THE CONVERSATION</span>
+                <h2>LET'S TALK<span>.</span></h2>
+            </div>
+
+            <span class="comments-count">
+                {{ post.comments.count|stringformat:"02d" }} COMMENTS
+            </span>
+        </div>
+
+        <div class="comments-list">
+
+            {% for comment in post.comments.all %}
+
+                <article class="comment-item">
+
+                    <div class="comment-number">
+                        {{ forloop.counter|stringformat:"02d" }}
+                    </div>
+
+                    <div class="comment-main">
+
+                        <div class="comment-meta">
+                            <a href="{% url 'accounts:profile_detail' comment.author.username %}">
+                                @{{ comment.author.username }}
+                            </a>
+
+                            <span>{{ comment.created_at|date:"d/m/Y · H:i" }}</span>
+                        </div>
+
+                        <div class="comment-text">
+                            {{ comment.content|linebreaks }}
+                        </div>
+
+                        {% if user == comment.author %}
+                            <form
+                                method="POST"
+                                action="{% url 'blog:comment_delete' comment.id %}"
+                            >
+                                {% csrf_token %}
+                                <button type="submit" class="comment-delete">
+                                    DELETE COMMENT ×
+                                </button>
+                            </form>
+                        {% endif %}
+
+                    </div>
+
+                </article>
+
+            {% empty %}
+
+                <div class="no-comments">
+                    <span>NO. 001</span>
+                    <p>No comments yet. Every conversation starts somewhere.</p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- Add comment -->
+        <div class="comment-form-section">
+
+            {% if user.is_authenticated %}
+
+                <span class="section-eyebrow">YOUR TURN</span>
+                <h3>ADD TO THE CONVERSATION<span>.</span></h3>
+
+                <form method="POST" action="{% url 'blog:post_comment' post.id %}">
+                    {% csrf_token %}
+
+                    <textarea
+                        name="content"
+                        class="form-control art-comment-input"
+                        rows="4"
+                        placeholder="Say something worth reading..."
+                        required
+                    ></textarea>
+
+                    <button type="submit" class="art-button art-button-blue">
+                        PUBLISH COMMENT ↗
+                    </button>
+                </form>
+
+            {% else %}
+
+                <div class="comment-login">
+                    <p>Have something to say?</p>
+                    <a href="{% url 'accounts:login' %}" class="art-button art-button-blue">
+                        LOG IN TO JOIN THE CONVERSATION ↗
+                    </a>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+    <!-- Bottom navigation -->
+    <div class="article-footer">
+        <span>END OF DISPATCH Nº {{ post.id|stringformat:"03d" }}</span>
+
+        <a href="{% url 'blog:post_list' %}">
+            BACK TO ALL STORIES ↑
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

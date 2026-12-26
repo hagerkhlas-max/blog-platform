@@ -22,3 +22,16 @@ staticfiles/
 # IDE
 .vscode/
 .idea/
+
+# Test and coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Logs
+*.log
+
+# Editor backups
+*~
+*.swp
+*.swo

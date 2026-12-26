@@ -1,0 +1,185 @@
+
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if post %}
+        Edit Story | Off The Grid
+    {% else %}
+        Create Story | Off The Grid
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+
+<div class="editor-page">
+
+    <!-- Top line -->
+    <div class="editor-topline">
+
+        <a href="{% url 'blog:post_list' %}">
+            ← BACK TO HOME
+        </a>
+
+        <span>OFF THE GRID. / EDITORIAL STUDIO</span>
+
+    </div>
+
+    <!-- Header -->
+    <header class="editor-header">
+
+        <div class="editor-header-main">
+
+            <span class="section-eyebrow">
+                {% if post %}
+                    EDITION / UPDATE YOUR CONTENT
+                {% else %}
+                    EDITION / CREATE SOMETHING NEW
+                {% endif %}
+            </span>
+
+            <h1>
+                {% if post %}
+                    REFINE THE<br>STORY<span>.</span>
+                {% else %}
+                    MAKE SOMETHING<br>MATTER<span>.</span>
+                {% endif %}
+            </h1>
+
+            <p>
+                {% if post %}
+                    Every story can evolve. Give your ideas another look.
+                {% else %}
+                    Your thoughts deserve a place beyond your drafts.
+                    Start writing.
+                {% endif %}
+            </p>
+
+        </div>
+
+        <div class="editor-header-sticker">
+            {% if post %}
+                REVISED<br>
+                NOT REPLACED. ✳
+            {% else %}
+                NO RULES.<br>
+                JUST IDEAS. ✳
+            {% endif %}
+        </div>
+
+    </header>
+
+    <!-- Form layout -->
+    <section class="editor-layout">
+
+        <aside class="editor-sidebar">
+
+            <span class="section-eyebrow">THE PROCESS</span>
+
+            <div class="editor-step">
+                <span>01</span>
+                <p>GIVE IT A TITLE</p>
+            </div>
+
+            <div class="editor-step">
+                <span>02</span>
+                <p>WRITE YOUR STORY</p>
+            </div>
+
+            <div class="editor-step">
+                <span>03</span>
+                <p>ADD AN IMAGE</p>
+            </div>
+
+            <div class="editor-sidebar-note">
+                GOOD IDEAS<br>
+                DON'T NEED<br>
+                PERMISSION.
+            </div>
+
+        </aside>
+
+        <div class="editor-form-wrapper">
+
+            <div class="editor-form-topline">
+                <span>CONTENT MANAGEMENT</span>
+                <span>
+                    {% if post %}
+                        MODE / EDIT
+                    {% else %}
+                        MODE / NEW
+                    {% endif %}
+                </span>
+            </div>
+
+            <form method="POST"
+                  enctype="multipart/form-data"
+                  class="editor-form">
+
+                {% csrf_token %}
+
+                {% for field in form %}
+
+                    <div class="editor-field">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small class="editor-help">
+                                {{ field.help_text }}
+                            </small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <p class="editor-error">
+                                {{ error }}
+                            </p>
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+                {% if form.non_field_errors %}
+                    <div class="editor-error-box">
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="editor-form-actions">
+
+                    <button type="submit" class="editor-publish-button">
+                        {% if post %}
+                            SAVE CHANGES ↗
+                        {% else %}
+                            PUBLISH STORY ↗
+                        {% endif %}
+                    </button>
+
+                    <a href="{% url 'blog:post_list' %}"
+                       class="editor-cancel-button">
+                        CANCEL
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <!-- Footer -->
+    <footer class="editor-footer">
+        <span>OFF THE GRID. — CREATE WITHOUT PERMISSION.</span>
+        <span>END OF EDITION ✳</span>
+    </footer>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,155 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Edit Identity | Off The Grid{% endblock %}
+
+{% block content %}
+
+<div class="identity-page">
+
+    <!-- Top line -->
+    <div class="identity-topline">
+
+        <a href="{% url 'accounts:profile_detail' user.username %}">
+            ← BACK TO PROFILE
+        </a>
+
+        <span>OFF THE GRID. / CREATOR IDENTITY</span>
+
+    </div>
+
+    <!-- Header -->
+    <header class="identity-header">
+
+        <span class="section-eyebrow">
+            PERSONAL SPACE / IDENTITY MANAGEMENT
+        </span>
+
+        <h1>
+            THIS IS<br>
+            YOUR SPACE<span>.</span>
+        </h1>
+
+        <p>
+            Your profile, your voice, your identity.
+            Make it yours.
+        </p>
+
+        <div class="identity-sticker">
+            BE<br>
+            UNMISTAKABLY<br>
+            YOU. ✳
+        </div>
+
+    </header>
+
+    <!-- Main content -->
+    <section class="identity-layout">
+
+        <aside class="identity-sidebar">
+
+            <div class="identity-sidebar-label">
+                CREATOR / {{ user.username|upper }}
+            </div>
+
+            <div class="identity-avatar-preview">
+
+                {% if user.profile.avatar %}
+                    <img src="{{ user.profile.avatar.url }}"
+                         alt="{{ user.username }}">
+                {% else %}
+                    <span>{{ user.username|first|upper }}</span>
+                {% endif %}
+
+            </div>
+
+            <h3>@{{ user.username }}</h3>
+
+            <p>
+                YOUR IDENTITY.<br>
+                YOUR RULES.
+            </p>
+
+            <div class="identity-sidebar-note">
+                NO FILTER.<br>
+                NO TEMPLATE.<br>
+                JUST YOU.
+            </div>
+
+        </aside>
+
+        <div class="identity-form-wrapper">
+
+            <div class="identity-form-topline">
+                <span>PROFILE SETTINGS</span>
+                <span>MODE / EDIT</span>
+            </div>
+
+            <form method="POST"
+                  enctype="multipart/form-data"
+                  class="identity-form">
+
+                {% csrf_token %}
+
+                {% for field in form %}
+
+                    <div class="identity-field">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small class="identity-help">
+                                {{ field.help_text }}
+                            </small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <p class="identity-error">
+                                {{ error }}
+                            </p>
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+                {% if form.non_field_errors %}
+                    <div class="identity-error-box">
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="identity-form-actions">
+
+                    <button type="submit" class="identity-save-button">
+                        SAVE IDENTITY ↗
+                    </button>
+
+                    <a href="{% url 'accounts:profile_detail' user.username %}"
+                       class="identity-cancel-button">
+                        CANCEL
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <!-- Footer -->
+    <footer class="identity-footer">
+        <span>OFF THE GRID. — OWN YOUR SPACE.</span>
+        <span>CREATOR Nº {{ user.id|stringformat:"03d" }}</span>
+    </footer>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,243 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Discover Stories | Off The Grid{% endblock %}
+
+{% block content %}
+
+<div class="post-search-page">
+
+    <!-- Top line -->
+    <div class="post-search-topline">
+        <a href="{% url 'blog:post_list' %}">← BACK TO HOME</a>
+        <span>OFF THE GRID. / STORY ARCHIVE</span>
+    </div>
+
+    <!-- Hero -->
+    <header class="post-search-hero">
+
+        <span class="section-eyebrow">
+            THE ARCHIVE IS OPEN — VOL. 01
+        </span>
+
+        <h1>
+            DIG DEEPER<span>.</span>
+        </h1>
+
+        <p>
+            Ideas worth finding. Stories worth reading.
+            Search beyond the surface.
+        </p>
+
+        <div class="post-search-sticker">
+            THINK.<br>
+            SEARCH.<br>
+            REPEAT. ✳
+        </div>
+
+    </header>
+
+    <!-- Search form -->
+    <section class="post-search-section">
+
+        <form method="GET"
+              action="{% url 'blog:post_search' %}"
+              class="post-search-form">
+
+            <input
+                type="text"
+                name="q"
+                placeholder="SEARCH TITLES, IDEAS, WORDS..."
+                value="{{ query }}"
+            >
+
+            <button type="submit">
+                SEARCH ↗
+            </button>
+
+        </form>
+
+        <div class="post-search-hint">
+            <span>01 / ENTER A KEYWORD</span>
+            <span>02 / FIND SOMETHING INTERESTING</span>
+        </div>
+
+    </section>
+
+    <!-- Search results -->
+    {% if query %}
+
+        <div class="post-search-results-heading">
+
+            <div>
+                <span class="section-eyebrow">SEARCH RESULTS</span>
+                <h2>THE DISCOVERIES<span>.</span></h2>
+            </div>
+
+            <span class="post-search-query">
+                "{{ query }}"
+            </span>
+
+        </div>
+
+        {% if posts %}
+
+            <div class="post-search-grid">
+
+                {% for post in posts %}
+
+                    <article class="search-post-card">
+
+                        <div class="search-post-top">
+                            <span>
+                                STORY / {{ forloop.counter|stringformat:"02d" }}
+                            </span>
+
+                            <span>
+                                № {{ post.id|stringformat:"03d" }}
+                            </span>
+                        </div>
+
+                        {% if post.image %}
+
+                            <a href="{% url 'blog:post_detail' post.id %}"
+                               class="search-post-image">
+
+                                <img
+                                    src="{{ post.image.url }}"
+                                    alt="{{ post.title }}"
+                                >
+
+                            </a>
+
+                        {% else %}
+
+                            <div class="search-post-image search-post-placeholder">
+                                <span>NO IMAGE.<br>NO LIMITS.</span>
+                                <span>✳</span>
+                            </div>
+
+                        {% endif %}
+
+                        <div class="search-post-body">
+
+                            <h3>{{ post.title }}</h3>
+
+                            <p class="search-post-excerpt">
+                                {{ post.content|truncatewords:24 }}
+                            </p>
+
+                            <div class="search-post-meta">
+
+                                <a href="{% url 'accounts:profile_detail' post.author.username %}">
+                                    @{{ post.author.username }}
+                                </a>
+
+                                <span>
+                                    {{ post.created_at|date:"d.m.Y" }}
+                                </span>
+
+                            </div>
+
+                            <a href="{% url 'blog:post_detail' post.id %}"
+                               class="search-post-link">
+                                READ THE STORY ↗
+                            </a>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="post-search-empty">
+
+                <span>SEARCH RESULT / 000</span>
+
+                <h3>
+                    NOTHING FOUND<span>.</span>
+                </h3>
+
+                <p>
+                    No stories match your search.
+                    Try another keyword. The archive is bigger than you think.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    {% else %}
+
+        <div class="post-search-empty post-search-initial">
+
+            <span>THE ARCHIVE IS WAITING</span>
+
+            <h3>
+                WHAT'S ON<br>
+                YOUR MIND<span>?</span>
+            </h3>
+
+            <p>
+                Enter a keyword and discover stories,
+                ideas and perspectives from the community.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+    <!-- Pagination -->
+    {% if query and page_obj.has_other_pages %}
+
+        <nav class="post-search-pagination"
+             aria-label="Search pagination">
+
+            {% if page_obj.has_previous %}
+
+                <a href="?q={{ query|urlencode }}&page={{ page_obj.previous_page_number }}">
+                    ← PREVIOUS
+                </a>
+
+            {% endif %}
+
+            <div class="post-search-page-numbers">
+
+                {% for num in page_obj.paginator.page_range %}
+
+                    <a
+                        href="?q={{ query|urlencode }}&page={{ num }}"
+                        class="{% if page_obj.number == num %}current-page{% endif %}"
+                    >
+                        {{ num|stringformat:"02d" }}
+                    </a>
+
+                {% endfor %}
+
+            </div>
+
+            {% if page_obj.has_next %}
+
+                <a href="?q={{ query|urlencode }}&page={{ page_obj.next_page_number }}">
+                    NEXT →
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+    {% endif %}
+
+    <!-- Footer -->
+    <div class="post-search-footer">
+        <span>OFF THE GRID. — STORIES HAVE NO RULES.</span>
+        <a href="{% url 'blog:post_list' %}">BACK TO HOME ↑</a>
+    </div>
+
+</div>
+
+{% endblock %}

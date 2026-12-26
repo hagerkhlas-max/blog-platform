@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account | Off The Grid{% endblock %}
+
+{% block content %}
+
+<div class="auth-page">
+
+    <div class="auth-topline">
+        <a href="{% url 'blog:post_list' %}">← BACK TO HOME</a>
+        <span>OFF THE GRID. / JOIN THE COMMUNITY</span>
+    </div>
+
+    <section class="auth-layout">
+
+        <div class="auth-intro">
+
+            <span class="section-eyebrow">
+                NEW ACCOUNT / NEW PERSPECTIVE
+            </span>
+
+            <h1>
+                MAKE<br>
+                YOURSELF<br>
+                <span>KNOWN.</span>
+            </h1>
+
+            <p>
+                A space for ideas, opinions and everything
+                that deserves to be shared.
+            </p>
+
+            <div class="auth-sticker">
+                THINK.<br>
+                WRITE.<br>
+                REPEAT. ✳
+            </div>
+
+        </div>
+
+        <div class="auth-form-wrapper">
+
+            <div class="auth-form-topline">
+                <span>CREATE YOUR ACCOUNT</span>
+                <span>ACCESS / 001</span>
+            </div>
+
+            <form method="POST" class="auth-form">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="auth-error-box">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+
+                    <div class="auth-field">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small class="auth-help">
+                                {{ field.help_text|safe }}
+                            </small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <p class="auth-error">{{ error }}</p>
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+                <button type="submit" class="auth-submit-button">
+                    CREATE ACCOUNT ↗
+                </button>
+
+                <p class="auth-switch">
+                    ALREADY HAVE AN ACCOUNT?
+                    <a href="{% url 'accounts:login' %}">
+                        LOG IN →
+                    </a>
+                </p>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <footer class="auth-footer">
+        <span>OFF THE GRID. — IDEAS WITHOUT PERMISSION.</span>
+        <span>EST. FOR THE CURIOUS.</span>
+    </footer>
+
+</div>
+
+{% endblock %}

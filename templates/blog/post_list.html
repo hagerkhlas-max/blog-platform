@@ -1,0 +1,231 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Home | My Blog{% endblock %}
+
+{% block content %}
+
+<div class="home-page">
+
+    <!-- Editorial Hero -->
+    <section class="editorial-hero mb-5">
+
+        <div class="hero-topline">
+            <span>INDEPENDENT BLOG / EST. 2026</span>
+            <span>VOL. 01 — THE INTERNET ISSUE</span>
+        </div>
+
+        <div class="hero-main">
+
+            <div class="hero-copy">
+                <p class="hero-label">
+                    A PLACE FOR EVERYTHING
+                </p>
+
+                <h1 class="hero-title">
+                    IDEAS<br>
+                    WITHOUT<br>
+                    <span>PERMISSION.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Thoughts, stories, observations and everything
+                    in between. Made by people, not algorithms.
+                </p>
+
+                {% if user.is_authenticated %}
+                    <a href="{% url 'blog:post_create' %}"
+                       class="btn btn-primary hero-button">
+                        + CREATE SOMETHING
+                    </a>
+                {% endif %}
+            </div>
+
+            <div class="hero-art">
+                <div class="art-sticker sticker-blue">
+                    THINK<br>LOUDER.
+                </div>
+
+                <div class="art-circle">
+                    <span>NO</span>
+                    <span>RULES</span>
+                    <span>JUST</span>
+                    <span>IDEAS.</span>
+                </div>
+
+                <div class="art-sticker sticker-red">
+                    ISSUE<br>№ 001
+                </div>
+
+                <div class="art-caption">
+                    FIG. 01 — CREATIVE CHAOS
+                </div>
+            </div>
+
+        </div>
+
+        <div class="hero-bottomline">
+            <span>SCROLL TO EXPLORE</span>
+            <span>↓</span>
+            <span>NOTHING HERE IS THAT SERIOUS.</span>
+        </div>
+
+    </section>
+
+
+    <!-- Posts Section -->
+    <section class="posts-section">
+
+        <div class="section-heading">
+
+            <div>
+                <p class="section-eyebrow">THE COMMUNITY / THE ARCHIVE</p>
+                <h2>LATEST<br><span>DISPATCHES.</span></h2>
+            </div>
+
+            <div class="post-counter">
+                <span>COLLECTION</span>
+                <strong>
+                    {% if page_obj %}
+                        {{ page_obj.paginator.count|stringformat:"02d" }}
+                    {% else %}
+                        00
+                    {% endif %}
+                </strong>
+                <span>PUBLICATIONS</span>
+            </div>
+
+        </div>
+
+
+        {% if posts %}
+
+            <div class="row posts-grid">
+
+                {% for post in posts %}
+
+                    <div class="col-md-6 col-lg-4 mb-5">
+
+                        <article class="card post-card h-100">
+
+                            <div class="post-card-top">
+                                <span>POST / {{ forloop.counter|stringformat:"02d" }}</span>
+                                <span>№ {{ post.id|stringformat:"03d" }}</span>
+                            </div>
+
+                            {% if post.image %}
+                                <img
+                                    src="{{ post.image.url }}"
+                                    class="card-img-top post-image"
+                                    alt="{{ post.title }}"
+                                >
+                            {% else %}
+                                <div class="post-image-placeholder">
+                                    <span>NO IMAGE.</span>
+                                    <span>NO PROBLEM.</span>
+                                </div>
+                            {% endif %}
+
+                            <div class="card-body">
+
+                                <h3 class="card-title">
+                                    {{ post.title }}
+                                </h3>
+
+                                <p class="card-text">
+                                    {{ post.content|truncatewords:25 }}
+                                </p>
+
+                                <div class="post-meta">
+                                    <a href="{% url 'accounts:profile_detail' post.author.username %}">
+                                        @{{ post.author.username }}
+                                    </a>
+
+                                    <span>
+                                        {{ post.created_at|date:"d.m.Y" }}
+                                    </span>
+                                </div>
+
+                                <a
+                                    href="{% url 'blog:post_detail' post.id %}"
+                                    class="btn btn-outline-primary post-read-button"
+                                >
+                                    READ THE STORY ↗
+                                </a>
+
+                            </div>
+
+                        </article>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-posts">
+                <span class="empty-number">404</span>
+                <h3>NOTHING HERE. YET.</h3>
+                <p>The archive is waiting for its first story.</p>
+
+                {% if user.is_authenticated %}
+                    <a href="{% url 'blog:post_create' %}"
+                       class="btn btn-primary">
+                        BE THE FIRST TO POST
+                    </a>
+                {% endif %}
+            </div>
+
+        {% endif %}
+
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+
+            <nav aria-label="Post pagination" class="mt-5">
+
+                <div class="pagination-heading">
+                    END OF THE PAGE? NOT QUITE.
+                </div>
+
+                <ul class="pagination justify-content-center">
+
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?page={{ page_obj.previous_page_number }}">
+                                ← PREVIOUS
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                            <a class="page-link" href="?page={{ num }}">
+                                {{ num }}
+                            </a>
+                        </li>
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?page={{ page_obj.next_page_number }}">
+                                NEXT →
+                            </a>
+                        </li>
+                    {% endif %}
+
+                </ul>
+
+            </nav>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

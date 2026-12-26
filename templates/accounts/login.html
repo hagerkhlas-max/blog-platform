@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Login | Off The Grid{% endblock %}
+
+{% block content %}
+
+<div class="auth-page">
+
+    <div class="auth-topline">
+        <a href="{% url 'blog:post_list' %}">← BACK TO HOME</a>
+        <span>OFF THE GRID. / MEMBER ACCESS</span>
+    </div>
+
+    <section class="auth-layout">
+
+        <div class="auth-intro">
+
+            <span class="section-eyebrow">
+                WELCOME BACK / GOOD TO SEE YOU
+            </span>
+
+            <h1>
+                YOUR<br>
+                SPACE.<br>
+                <span>AGAIN.</span>
+            </h1>
+
+            <p>
+                Your ideas are still here.
+                Pick up where you left off.
+            </p>
+
+            <div class="auth-sticker">
+                SAME MIND.<br>
+                NEW THOUGHTS. ✳
+            </div>
+
+        </div>
+
+        <div class="auth-form-wrapper">
+
+            <div class="auth-form-topline">
+                <span>LOG IN TO YOUR ACCOUNT</span>
+                <span>ACCESS / 002</span>
+            </div>
+
+            <form method="POST" class="auth-form">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="auth-error-box">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+
+                    <div class="auth-field">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% for error in field.errors %}
+                            <p class="auth-error">{{ error }}</p>
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+                <button type="submit" class="auth-submit-button">
+                    LOG IN ↗
+                </button>
+
+                <p class="auth-switch">
+                    NEW AROUND HERE?
+                    <a href="{% url 'accounts:register' %}">
+                        CREATE AN ACCOUNT →
+                    </a>
+                </p>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <footer class="auth-footer">
+        <span>OFF THE GRID. — IDEAS WITHOUT PERMISSION.</span>
+        <span>GOOD TO HAVE YOU BACK.</span>
+    </footer>
+
+</div>
+
+{% endblock %}
